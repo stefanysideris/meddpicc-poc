@@ -18,7 +18,7 @@ MEDDPICC breaks down because of *when* and *where* data is captured, not because
 
 | System | Role |
 |---|---|
-| **Fathom** (Gong in production) | Records calls and transcripts. Native sync logs a Task in Salesforce; the API feeds Databricks. |
+| **Gong + Fathom** | Both run in production: Gong records scheduled calls; Fathom covers last-minute calls, recording turned on mid-call, and in-person conversations. Each one's native sync logs a Task in Salesforce, and its API feeds Databricks. The POC uses Fathom. |
 | **Salesforce** | System of record: Opportunity, contacts, emails, and two custom objects for elements and evidence. |
 | **Databricks** | Lands raw data, extracts evidence with `ai_query`, scores with plain SQL rules, runs the eval. |
 | **Slack** | Notifies the rep when a suggestion needs review (record-triggered Flow). |
