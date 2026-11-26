@@ -28,7 +28,93 @@ MEDDPICC breaks down because of *when* and *where* data is captured, not because
 
 ## Data model
 
-![Data model](docs/data-model-erd.png)
+### Salesforce
+
+```mermaid
+erDiagram
+    Account ||--o{ Contact : "works at"
+    Account ||--o{ Opportunity : "deal for"
+    Opportunity ||--o{ OpportunityContactRole : "role on"
+    Contact ||--o{ OpportunityContactRole : "played by"
+    Opportunity |o--o{ Task : "call logged on"
+    Opportunity |o--o{ EmailMessage : "email on"
+    Task ||--o| EmailMessage : "logged as"
+    Opportunity ||--|{ MEDDPICC_Element__c : "8 per deal (master-detail)"
+    MEDDPICC_Element__c ||--o{ MEDDPICC_Evidence__c : "append-only (master-detail)"
+    Task |o--o{ MEDDPICC_Evidence__c : "same call (Fathom_Recording_Id__c)"
+    EmailMessage |o--o{ MEDDPICC_Evidence__c : "same email (Source_Task_Id__c)"
+
+    Opportunity {
+        Id Id PK
+        Lookup AccountId FK
+        Number MEDDPICC_Score__c "AI"
+        Text MEDDPICC_Top_Gaps__c "AI"
+        Checkbox MEDDPICC_Risk__c "AI"
+        DateTime MEDDPICC_Score_Updated__c "AI"
+        RollUp Elements_Confirmed__c
+        RollUp Pending_Suggestions__c
+    }
+    MEDDPICC_Element__c {
+        Id Id PK
+        MasterDetail Opportunity__c FK
+        Text External_Key__c "unique ext ID: opp:element"
+        Picklist Element__c
+        Picklist Status__c "Rep"
+        Text Confirmed_Value__c "Rep"
+        LongText Confirmed_Notes__c "Rep"
+        Picklist AI_Suggested_Status__c "AI"
+        LongText AI_Suggested_Value__c "AI"
+        Number AI_Element_Score__c "AI"
+        Checkbox AI_Risk_Flag__c "AI"
+        Text AI_Rubric_Version__c "AI"
+        LongText AI_Evidence_Ids_Considered__c "AI"
+        Picklist Suggestion_State__c "AI and Flow"
+        LongText Last_Rejected_Evidence_Ids__c "Flow"
+        Picklist Rejection_Reason__c "Rep"
+    }
+    MEDDPICC_Evidence__c {
+        Id Id PK
+        MasterDetail Element__c FK
+        Text External_Key__c "unique ext ID: recording:element:timestamp"
+        Picklist Signal__c "Partial, Confirmed, Negative"
+        Text Finding__c
+        LongText Quote__c
+        Text Person__c
+        Number Confidence__c
+        Picklist Source_Type__c "Call, Email, Manual"
+        Text Fathom_Recording_Id__c
+        Text Source_Task_Id__c
+        URL Source_Link__c
+        DateTime Occurred_At__c
+    }
+    Task {
+        Id Id PK
+        Lookup WhatId FK
+        Lookup WhoId FK
+        Text Fathom_Recording_Id__c "ext ID"
+    }
+    EmailMessage {
+        Id Id PK
+        Lookup RelatedToId FK
+        Lookup ActivityId FK
+        LongText TextBody
+        DateTime MessageDate
+    }
+    OpportunityContactRole {
+        Lookup OpportunityId FK
+        Lookup ContactId FK
+        Picklist Role
+    }
+    Contact {
+        Id Id PK
+        Lookup AccountId FK
+        Text Name
+    }
+    Account {
+        Id Id PK
+        Text Name
+    }
+```
 
 Each Opportunity has **one `MEDDPICC_Element__c` per element** (8 per deal), and each element has **append-only `MEDDPICC_Evidence__c`** quotes beneath it. An element holds three layers, each with one writer:
 
@@ -37,6 +123,58 @@ Each Opportunity has **one `MEDDPICC_Element__c` per element** (8 per deal), and
 | Evidence | `MEDDPICC_Evidence__c` | Databricks | Append-only; never edited |
 | AI suggestion | `AI_*` fields, `Suggestion_State__c` | Databricks | Rebuilt each run; only raised for review when it materially changes |
 | Confirmed value | `Status__c`, `Confirmed_Value__c` | The rep | AI never writes these; enforced by field-level security |
+
+### Databricks tables
+
+The lakehouse tables aren't related by enforced keys; each one is derived from the one before it. So they're documented as lineage (what builds what) and grain (what one row means).
+
+```mermaid
+flowchart LR
+    subgraph Sources
+        FA[Fathom API]
+        TXT[Scripted transcripts<br/>volume landing/fathom]
+        SFIN[(Salesforce)]
+    end
+    subgraph Bronze
+        FR[fathom_raw]
+        SFT[sf_* snapshots]
+    end
+    subgraph Silver
+        TR[transcripts]
+        EV[evidence]
+    end
+    subgraph Gold
+        ES[element_scores]
+        OS[opportunity_scores]
+    end
+    RB[rubric] --> EV
+    RB --> ES
+    FA -->|01_fathom_ingest| FR
+    FR -->|01_fathom_ingest| TR
+    TXT -->|load_scripted_calls| TR
+    SFIN -->|02_salesforce_ingest| SFT
+    SFT -->|load_emails| TR
+    TR -->|ai_query extraction| EV
+    EV -->|SQL scoring rules| ES
+    ES --> OS
+    LB[labels] --> EH[eval_history]
+    ES --> EH
+    ES -->|03_salesforce_writeback| SFOUT[(Salesforce<br/>elements, evidence, scores)]
+    EV --> SFOUT
+    OS --> SFOUT
+```
+
+| Table | Layer | One row per | Key | Built by |
+|---|---|---|---|---|
+| `fathom_raw` | Bronze | Fathom meeting, as raw JSON | none | `01_fathom_ingest` |
+| `sf_opportunity`, `sf_account`, `sf_contact`, `sf_contact_role`, `sf_task`, `sf_email`, `sf_element` | Bronze | Salesforce record, every field as text | `Id` | `02_salesforce_ingest` |
+| `rubric` | Reference | Element per rubric version | `rubric_version`, `element` | scoring notebook, cell 2 |
+| `transcripts` | Silver | Call or email | `recording_id` | `01_fathom_ingest`, `load_scripted_calls`, `load_emails` |
+| `evidence` | Silver | Finding (one quote for one element) | `evidence_key` | scoring notebook, extraction |
+| `element_scores` | Gold | Deal × element (8 per deal) | `opportunity_id`, `element` | scoring notebook, scoring |
+| `opportunity_scores` | Gold | Deal | `opportunity_id` | scoring notebook, scoring |
+| `labels` | Eval | Deal × element, expected score | `opportunity_id`, `element` | `test_data/labels.sql` |
+| `eval_history` | Eval | Scoring run | `run_at` | scoring notebook, section 6 |
 
 ## Scoring rules (rubric v1)
 
@@ -61,7 +199,7 @@ databricks/
   03_salesforce_writeback.py elements, evidence and deal scores back to Salesforce as the integration user
   test_data/                 loaders for the scripted calls and emails, and the hand labels
 test-data/             scripted Cooper Incorporated calls and emails used for the eval
-docs/                  architecture and data model diagrams
+docs/                  architecture diagram (data model and lineage diagrams are in this README)
 ```
 
 ## Running it
