@@ -1,0 +1,17 @@
+[00:00] Stefany (Northwind): Hi Andrew, hi Nala. Thanks both for joining. Nala, I'd love to start with you, since Andrew said you'd own this day to day.
+[00:09] Nala Housecat (Cooper Incorporated): Happy to. Honestly, I've been pushing for something like this since the Q3 miss. I'm the one rebuilding the forecast spreadsheet every Sunday night.
+[00:19] Stefany (Northwind): That sounds exhausting. When you compare options, what are you going to judge them on?
+[00:26] Nala Housecat (Cooper Incorporated): Three things, in this order. First, it has to run inside Salesforce. Second, reps have to actually use it, so I'll be looking at adoption in the first two weeks. Third, it has to pass our security review, which means a SOC 2 report.
+[00:42] Andrew Piper (Cooper Incorporated): And I'd add that I need to see it work on our deals, not a demo org.
+[00:49] Stefany (Northwind): Fair. Who else are you looking at?
+[00:54] Nala Housecat (Cooper Incorporated): We're talking to Clari. And our data team has offered to build a Tableau dashboard in-house, so that's the third option.
+[01:04] Andrew Piper (Cooper Incorporated): The in-house option is cheap but slow. They quoted me two quarters.
+[01:11] Stefany (Northwind): Helpful. How do you want to get from here to a decision?
+[01:17] Nala Housecat (Cooper Incorporated): I'd like to run a two-week pilot with one team, Jordan's team in the Central region, starting November tenth. I'll pull the before and after numbers myself.
+[01:29] Andrew Piper (Cooper Incorporated): Nala brings me the pilot results on December fourth. I make the call by December fifteenth, and we'd roll it out to everyone in January.
+[01:40] Stefany (Northwind): Nala, what do you need from me to run the pilot?
+[01:45] Nala Housecat (Cooper Incorporated): Admin access for the pilot team and a one-pager I can use. I'm going to present the business case to Andrew myself, so I want the numbers to be ours, not yours.
+[01:57] Stefany (Northwind): I'll send that over today. Andrew, anything that would stop this?
+[02:03] Andrew Piper (Cooper Incorporated): Only if the pilot team ignores it. If Nala's numbers hold up, I'm in.
+[02:10] Stefany (Northwind): Great. I'll get the pilot set up for the tenth. Thank you both.
+[02:15] Nala Housecat (Cooper Incorporated): Thanks, Stefany.

@@ -1,0 +1,40 @@
+RelatedToId,Subject,TextBody,FromName,FromAddress,ToAddress,Incoming,Status,MessageDate
+<OPPORTUNITY_ID>,Recap: forecasting at Cooper Incorporated,"Hi Andrew,
+
+Thanks again for the time yesterday. Here's what I heard, so you can correct anything I got wrong:
+
+- Q3: committed $4.2M, landed $3.4M (about 18% short) because three deals slipped into Q4.
+- 4 managers and 22 reps; each manager spends about 5 hours a week on deal review prep.
+- Goals: forecast within 10% of actual, and prep time cut to 2.5 hours per manager.
+- You own the budget and can sign up to $75K a year.
+
+Next step: a working session with you and Nala Housecat. Does Thursday, Nov 6 work?
+
+Thanks,
+Stefany",Stefany Sideris,stefany@northwind.example,andrew.piper@cooper.example,false,3,2026-10-28T16:05:00.000Z
+<OPPORTUNITY_ID>,RE: Recap: forecasting at Cooper Incorporated,"Stefany,
+
+That's accurate, with one correction: we hired two reps last week, so it's 24 reps now. The 10% forecast target is the one I'll be measured on next year.
+
+Nov 6 works. Nala will join.
+
+Andrew",Andrew Piper,andrew.piper@cooper.example,stefany@northwind.example,true,1,2026-10-29T01:12:00.000Z
+<OPPORTUNITY_ID>,Security questionnaire and terms for Cooper,"Hi Andrew,
+
+As promised, attached are our SOC 2 Type II report, the completed security questionnaire, and our standard subscription terms.
+
+To hit a December 15 decision and get signed before your fiscal year ends on December 31, could you point me to whoever owns procurement and legal review?
+
+Thanks,
+Stefany",Stefany Sideris,stefany@northwind.example,andrew.piper@cooper.example,false,3,2026-11-18T17:30:00.000Z
+<OPPORTUNITY_ID>,RE: Security questionnaire and terms for Cooper,"Stefany,
+
+Forwarded everything. Here's the process I got from our team:
+
+1. Security: Priya Nair in IT security reviews the questionnaire and SOC 2 report. She says 5 business days.
+2. Legal: Ben Torres redlines your terms against our MSA template. Plan on 10 business days; he'll send the redline to you directly.
+3. Procurement: once legal clears it, Dan Reyes in procurement issues the PO. I sign the order form.
+
+All three can start now, so we should be done before the 15th.
+
+Andrew",Andrew Piper,andrew.piper@cooper.example,stefany@northwind.example,true,1,2026-11-19T22:47:00.000Z

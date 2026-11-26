@@ -1,0 +1,12 @@
+# Salesforce CLI
+.sf/
+.sfdx/
+**/.localdevserver/
+node_modules/
+
+# Local secrets and scratch
+.env
+*.key
+*.pem
+auth*.json
+.DS_Store

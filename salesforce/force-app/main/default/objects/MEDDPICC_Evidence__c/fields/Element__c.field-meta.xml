@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Element__c</fullName>
+    <description>Parent element record.</description>
+    <label>Element</label>
+    <referenceTo>MEDDPICC_Element__c</referenceTo>
+    <relationshipLabel>Evidence</relationshipLabel>
+    <relationshipName>Evidence</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Element__c</fullName>
+    <description>The 8 MEDDPICC elements, in order. Written by Databricks.</description>
+    <label>Element</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <value>
+                <fullName>Metrics</fullName>
+                <default>false</default>
+                <label>Metrics</label>
+            </value>
+            <value>
+                <fullName>Economic Buyer</fullName>
+                <default>false</default>
+                <label>Economic Buyer</label>
+            </value>
+            <value>
+                <fullName>Decision Criteria</fullName>
+                <default>false</default>
+                <label>Decision Criteria</label>
+            </value>
+            <value>
+                <fullName>Decision Process</fullName>
+                <default>false</default>
+                <label>Decision Process</label>
+            </value>
+            <value>
+                <fullName>Paper Process</fullName>
+                <default>false</default>
+                <label>Paper Process</label>
+            </value>
+            <value>
+                <fullName>Identify Pain</fullName>
+                <default>false</default>
+                <label>Identify Pain</label>
+            </value>
+            <value>
+                <fullName>Champion</fullName>
+                <default>false</default>
+                <label>Champion</label>
+            </value>
+            <value>
+                <fullName>Competition</fullName>
+                <default>false</default>
+                <label>Competition</label>
+            </value>
+            <sorted>false</sorted>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

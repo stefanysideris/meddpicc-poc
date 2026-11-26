@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pending_Suggestions__c</fullName>
+    <description>Count of elements with a suggestion pending review.</description>
+    <label>Pending Suggestions</label>
+    <summaryFilterItems>
+        <field>MEDDPICC_Element__c.Suggestion_State__c</field>
+        <operation>equals</operation>
+        <value>Pending Review</value>
+    </summaryFilterItems>
+    <summaryForeignKey>MEDDPICC_Element__c.Opportunity__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

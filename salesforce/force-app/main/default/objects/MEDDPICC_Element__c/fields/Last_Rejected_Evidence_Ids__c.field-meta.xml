@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Rejected_Evidence_Ids__c</fullName>
+    <description>Copied by the Reject flow. Blocks re-suggesting the same thing.</description>
+    <label>Last Rejected Evidence Ids</label>
+    <length>32768</length>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

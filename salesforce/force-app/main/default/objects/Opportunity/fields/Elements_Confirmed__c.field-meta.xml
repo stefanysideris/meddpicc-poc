@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Elements_Confirmed__c</fullName>
+    <description>Count of elements with Status = Confirmed.</description>
+    <label>Elements Confirmed</label>
+    <summaryFilterItems>
+        <field>MEDDPICC_Element__c.Status__c</field>
+        <operation>equals</operation>
+        <value>Confirmed</value>
+    </summaryFilterItems>
+    <summaryForeignKey>MEDDPICC_Element__c.Opportunity__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>
