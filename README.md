@@ -4,6 +4,8 @@ Turns sales calls and emails into cited MEDDPICC evidence, scores every deal aga
 
 > The AI extracts; the rubric scores; the rep decides.
 
+**Production design:** this repo covers the proof of concept only. The full production architecture, rollout plan and governance model are in the [presentation deck](https://docs.google.com/presentation/d/1fzYWiW7eat33P1wKvbW3fFMRxv0ZQDl-Yvzd_H6Xkv4).
+
 ## The problem
 
 MEDDPICC breaks down because of *when* and *where* data is captured, not because the framework is wrong. Reps fill fields from memory before a forecast call, the evidence lives in calls and email, and every manager inspects deals differently. This POC fixes capture and keeps judgment with people:
@@ -18,7 +20,7 @@ MEDDPICC breaks down because of *when* and *where* data is captured, not because
 
 | System | Role |
 |---|---|
-| **Gong + Fathom** | Both run in production: Gong records scheduled calls; Fathom covers last-minute calls, recording turned on mid-call, and in-person conversations. Each one's native sync logs a Task in Salesforce, and its API feeds Databricks. The POC uses Fathom. |
+| **Fathom** | Records calls and transcripts. Its native sync logs a Task in Salesforce; its API feeds Databricks. |
 | **Salesforce** | System of record: Opportunity, contacts, emails, and two custom objects for elements and evidence. |
 | **Databricks** | Lands raw data, extracts evidence with `ai_query`, scores with plain SQL rules, runs the eval. |
 | **Slack** | Notifies the rep when a suggestion needs review (record-triggered Flow). |
@@ -78,10 +80,11 @@ The test deal is scripted, so the right score for every element is known in adva
 
 ## Deliberately out of scope
 
-POC simplifications, each with its production answer:
+What the POC simplifies, and what the production design (see the deck) does instead:
 
 | POC | Production |
 |---|---|
+| Fathom is the only call source | Gong for scheduled calls; Fathom for last-minute calls, recordings started mid-call and in-person conversations |
 | Full refresh of Fathom and Salesforce each run | Fathom webhook into an append-only bronze table via Auto Loader; `SystemModstamp` watermark, CDC or Lakeflow Connect for Salesforce |
 | Every transcript re-extracted each run | Extract only transcripts without evidence; reprocess deliberately on a rubric version change |
 | Secrets in notebook widgets | Databricks secret scopes |

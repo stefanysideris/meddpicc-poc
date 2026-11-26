@@ -4,8 +4,7 @@
 # MAGIC Logs in with the OAuth 2.0 client credentials flow (External Client App, run-as integration user)
 # MAGIC and snapshots seven objects into `sf_*` tables. Every column is loaded as text; later SQL casts as needed.
 # MAGIC
-# MAGIC **POC simplification:** full snapshot each run. Production would use a `SystemModstamp` watermark,
-# MAGIC Change Data Capture, or Lakeflow Connect.
+# MAGIC Each run pulls everything and replaces the previous copy.
 
 # COMMAND ----------
 

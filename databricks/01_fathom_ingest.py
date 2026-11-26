@@ -4,9 +4,7 @@
 # MAGIC Pulls meetings and transcripts from the Fathom API into a raw (bronze) table, then reshapes them into
 # MAGIC `transcripts`, the one table extraction reads. Enter your Fathom API key in the box at the top.
 # MAGIC
-# MAGIC **POC simplification:** this pulls every meeting on each run and overwrites the raw table.
-# MAGIC Production would receive Fathom's `new-meeting-content-ready` webhook (or poll with `created_after`)
-# MAGIC and append only new meetings.
+# MAGIC Each run pulls everything and replaces the previous copy.
 
 # COMMAND ----------
 
