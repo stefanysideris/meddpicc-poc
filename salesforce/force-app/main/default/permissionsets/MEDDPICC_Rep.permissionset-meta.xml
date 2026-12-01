@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>For reps. Read everything; edit only Status, Confirmed Value, Confirmed Notes and Rejection Reason. AI fields are read-only.</description>
+    <description>For reps. Read-only on every MEDDPICC field. Reps change their answers only through the Review MEDDPICC flow, which runs in system context.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>MEDDPICC Rep</label>
     <fieldPermissions>
@@ -49,7 +49,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>MEDDPICC_Element__c.Confirmed_Notes__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -59,7 +59,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>MEDDPICC_Element__c.Confirmed_Value__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -79,7 +79,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>MEDDPICC_Element__c.Rejection_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -94,7 +94,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>MEDDPICC_Element__c.Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -191,7 +191,7 @@
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>
-        <allowEdit>true</allowEdit>
+        <allowEdit>false</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
         <object>MEDDPICC_Element__c</object>

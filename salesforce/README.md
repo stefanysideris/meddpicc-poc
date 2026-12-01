@@ -56,12 +56,12 @@ sf data query --query "SELECT COUNT() FROM MEDDPICC_Element__c" --target-org med
 1. **Opportunity Contact Role picklist.** Add "Champion" and "Economic Buyer" in Object Manager > Opportunity Contact Role > Role. Deploying the standard value set would replace your existing role values.
 2. **Task field access.** Give the integration user read and edit on Task > Fathom Recording Id (Field-Level Security), and reps read.
 3. **Opportunity page.** Add the MEDDPICC Elements related list and the six summary fields to the Opportunity layout or Lightning page. Deploying a layout would overwrite yours.
-4. **Flows.** Build Accept, Reject, Rep edit and the Slack notification in Flow Builder, per the main README.
-5. **Quick actions.** After the flows exist, add Accept and Reject as quick actions on the Element page.
+4. **Flows.** Build the Review MEDDPICC screen flow and the Slack notification in Flow Builder (see "How reps review" in the main README). Set Review MEDDPICC to run in **System Context Without Sharing**: reps have no edit access to Element fields, so the flow is the only way their answers change.
+5. **Opportunity page.** Add Review MEDDPICC to the Opportunity Lightning page as a flow component, with `recordId` passed in.
 
 ## Design notes
 
-- Picklists Databricks writes to (Element, AI Suggested Status, Suggestion State, Signal, Source Type) are unrestricted, so a casing mismatch like "partial" vs "Partial" won't fail the bulk upsert. Rep-facing picklists (Status, Rejection Reason) are restricted.
+- Picklists Databricks writes to (Element, AI Suggested Status, Suggestion State, Signal, Source Type) are unrestricted, so a casing mismatch like "partial" vs "Partial" won't fail the bulk upsert. Rep-facing picklists (Status, Rejection Reason) are restricted, since only the review flow writes them.
 - Master-detail and roll-up fields aren't in the permission sets because Salesforce doesn't allow field-level security on them.
 - API version 62.0. Raise sourceApiVersion and the package.xml version if you want, but it isn't needed.
 

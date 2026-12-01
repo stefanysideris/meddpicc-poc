@@ -59,18 +59,18 @@ erDiagram
         MasterDetail Opportunity__c FK
         Text External_Key__c "unique ext ID: opp:element"
         Picklist Element__c
-        Picklist Status__c "Rep"
-        Text Confirmed_Value__c "Rep"
-        LongText Confirmed_Notes__c "Rep"
+        Picklist Status__c "Rep via flow"
+        Text Confirmed_Value__c "Rep via flow"
+        LongText Confirmed_Notes__c "Rep via flow"
         Picklist AI_Suggested_Status__c "AI"
         LongText AI_Suggested_Value__c "AI"
         Number AI_Element_Score__c "AI"
         Checkbox AI_Risk_Flag__c "AI"
         Text AI_Rubric_Version__c "AI"
         LongText AI_Evidence_Ids_Considered__c "AI"
-        Picklist Suggestion_State__c "AI and Flow"
-        LongText Last_Rejected_Evidence_Ids__c "Flow"
-        Picklist Rejection_Reason__c "Rep"
+        Picklist Suggestion_State__c "AI and review flow"
+        LongText Last_Rejected_Evidence_Ids__c "Review flow"
+        Picklist Rejection_Reason__c "Rep via flow"
     }
     MEDDPICC_Evidence__c {
         Id Id PK
@@ -122,7 +122,23 @@ Each Opportunity has **one `MEDDPICC_Element__c` per element** (8 per deal), and
 |---|---|---|---|
 | Evidence | `MEDDPICC_Evidence__c` | Databricks | Append-only; never edited |
 | AI suggestion | `AI_*` fields, `Suggestion_State__c` | Databricks | Rebuilt each run; only raised for review when it materially changes |
-| Confirmed value | `Status__c`, `Confirmed_Value__c` | The rep | AI never writes these; enforced by field-level security |
+| Confirmed value | `Status__c`, `Confirmed_Value__c`, `Confirmed_Notes__c` | The rep, through the Review MEDDPICC flow | Reps have no direct edit access and the AI has none at all; the flow is the only writer |
+
+### How reps review
+
+One screen flow, **Review MEDDPICC**, sits on the Opportunity page and is the only place a rep changes an answer.
+
+1. **Home screen, two tables.** *Pending review* lists elements where `Suggestion_State__c = Pending Review`, so the rep sees what's waiting. *All other elements* lists the rest. Both are selectable, so a rep can also update an answer after the fact.
+2. **One screen per selected element.** It shows the rep's status next to the AI's suggestion, the risk flag and the element's evidence (quote, signal, person, source link), with four buttons:
+
+| Button | Status and confirmed value | Suggestion state | Also sets |
+|---|---|---|---|
+| Accept | Copied from the AI (`LEFT(..., 255)` for the value) | Accepted | Confirmed On, Reviewed By and On |
+| Save my answer | The rep's own values; a note is required if no evidence supports them | Edited | Confirmed On, Reviewed By and On |
+| Reject | Unchanged | Rejected | Rejection reason (required); `Last_Rejected_Evidence_Ids__c` = `AI_Evidence_Ids_Considered__c`; Reviewed By and On |
+| Skip | Unchanged | Unchanged | Nothing |
+
+Accept and Reject appear only for elements with a pending suggestion. Updates are collected in the loop and saved once at the end. The flow runs in system context because the *MEDDPICC Rep* permission set is read-only on every element field.
 
 ### Databricks tables
 
