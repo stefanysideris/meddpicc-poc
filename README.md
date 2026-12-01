@@ -162,6 +162,7 @@ flowchart LR
     ES -->|03_salesforce_writeback| SFOUT[(Salesforce<br/>elements, evidence, scores)]
     EV --> SFOUT
     OS --> SFOUT
+    SFOUT -->|04_docs_push| DOCS[(Superhuman Docs<br/>Deal Reviews)]
 ```
 
 | Table | Layer | One row per | Key | Built by |
@@ -197,6 +198,7 @@ databricks/
   02_salesforce_ingest.py    Salesforce → sf_* snapshot tables (OAuth client credentials)
   meddpicc_scoring_poc.sql   rubric → ai_query extraction → evidence → element/opportunity scores → eval
   03_salesforce_writeback.py elements, evidence and deal scores back to Salesforce as the integration user
+  04_docs_push.py            Salesforce → the Deal Reviews doc in Superhuman Docs (upsert by key)
   test_data/                 loaders for the scripted calls and emails, and the hand labels
 test-data/             scripted Cooper Incorporated calls and emails used for the eval
 docs/                  architecture diagram (data model and lineage diagrams are in this README)
@@ -205,10 +207,11 @@ docs/                  architecture diagram (data model and lineage diagrams are
 ## Running it
 
 1. **Salesforce:** deploy `salesforce/` (see its README), assign the permission sets, and create an External Client App with the client credentials flow and a run-as integration user that has *MEDDPICC AI Writer*.
-2. **Databricks:** create schema `workspace.meddpicc` and volume `landing`, and import the four notebooks (or clone this repo as a Git folder).
+2. **Databricks:** create schema `workspace.meddpicc` and volume `landing`, and import the notebooks (or clone this repo as a Git folder).
 3. **Load data:** run `01_fathom_ingest` for real calls, or upload `test-data/transcripts/` to `/Volumes/workspace/meddpicc/landing/fathom/` and run `test_data/load_scripted_calls.sql`. Insert `test-data/emails/cooper_emails.csv` as EmailMessage records on the test Opportunity (`sf data import bulk`), run `02_salesforce_ingest`, then `test_data/load_emails.sql`.
 4. **Score:** run `meddpicc_scoring_poc` top to bottom, after `test_data/labels.sql`. Note the agreement rate.
 5. **Write back:** run `03_salesforce_writeback`. Run it a second time to confirm nothing new is created or re-asked.
+6. **Deal review page:** create a Superhuman Docs API token, then run `04_docs_push` with the Deal Reviews doc ID. Rerun it after a rep reviews suggestions so the page shows their decisions.
 
 Secrets are entered in notebook widgets at run time and are never stored in the repo.
 
