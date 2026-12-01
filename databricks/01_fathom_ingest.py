@@ -69,7 +69,15 @@ schema = ("recording_id STRING, opportunity_id STRING, task_id STRING, "
                   "to_timestamp(meeting_date) AS meeting_date", "transcript_text")
       .createOrReplaceTempView("new_fathom"))
 
-# Upsert by recording_id: replace these recordings, leave every other row alone
-spark.sql("DELETE FROM workspace.meddpicc.transcripts WHERE recording_id IN (SELECT recording_id FROM new_fathom)")
-spark.sql("INSERT INTO workspace.meddpicc.transcripts SELECT * FROM new_fathom")
+# Upsert by recording_id: refresh these recordings, leave every other row alone.
+# A deal link set by hand (opportunity_id) is kept when Fathom still has no CRM match for the call.
+spark.sql("""
+  MERGE INTO workspace.meddpicc.transcripts t
+  USING new_fathom n ON t.recording_id = n.recording_id
+  WHEN MATCHED THEN UPDATE SET
+    opportunity_id = coalesce(n.opportunity_id, t.opportunity_id),
+    task_id = n.task_id, recording_url = n.recording_url,
+    meeting_date = n.meeting_date, transcript_text = n.transcript_text
+  WHEN NOT MATCHED THEN INSERT *
+""")
 display(spark.table("workspace.meddpicc.transcripts"))
