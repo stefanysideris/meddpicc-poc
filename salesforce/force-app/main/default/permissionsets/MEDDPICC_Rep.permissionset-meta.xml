@@ -95,6 +95,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>MEDDPICC_Element__c.Risk_Indicator__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>MEDDPICC_Element__c.Status__c</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -25,6 +25,7 @@
         <members>MEDDPICC_Element__c.Rejection_Reason__c</members>
         <members>MEDDPICC_Element__c.Reviewed_By__c</members>
         <members>MEDDPICC_Element__c.Reviewed_On__c</members>
+        <members>MEDDPICC_Element__c.Risk_Indicator__c</members>
         <members>MEDDPICC_Element__c.Status__c</members>
         <members>MEDDPICC_Element__c.Suggestion_State__c</members>
         <members>MEDDPICC_Evidence__c.Confidence__c</members>
