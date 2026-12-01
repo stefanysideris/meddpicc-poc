@@ -20,12 +20,19 @@ dbutils.widgets.text("docs_doc_id", "", "Deal Reviews doc ID (after _d in its UR
 
 import requests, time
 
+missing = [w for w in ("sf_domain", "sf_client_id", "sf_client_secret", "docs_token", "docs_doc_id")
+           if not dbutils.widgets.get(w).strip()]
+if missing:
+    raise ValueError(f"Fill in these widgets at the top of the notebook, then Run all again: {', '.join(missing)}")
+
 DOMAIN = dbutils.widgets.get("sf_domain").strip().replace("https://", "").rstrip("/")
 resp = requests.post(f"https://{DOMAIN}/services/oauth2/token", timeout=30, data={
     "grant_type": "client_credentials",
     "client_id": dbutils.widgets.get("sf_client_id").strip(),
     "client_secret": dbutils.widgets.get("sf_client_secret").strip(),
 })
+if resp.status_code != 200:
+    print(resp.status_code, resp.text)
 resp.raise_for_status()
 INSTANCE = resp.json()["instance_url"]
 SF = {"Authorization": f"Bearer {resp.json()['access_token']}"}
