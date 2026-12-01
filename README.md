@@ -232,6 +232,17 @@ docs/                  architecture diagram (data model and lineage diagrams are
 
 Secrets are entered in notebook widgets at run time and are never stored in the repo.
 
+### One-click runs (Lakeflow Job)
+
+Extraction is incremental: `ai_query` only runs on transcripts not yet in `extraction_log` for the current rubric version, so a rerun never changes evidence that already exists. That makes it safe to chain everything into one job:
+
+1. **Jobs & Pipelines → Create job**, named `MEDDPICC sync`, on serverless.
+2. Add four notebook tasks, each depending on the one before: `01_fathom_ingest` → `meddpicc_scoring_poc` → `03_salesforce_writeback` → `04_docs_push`. (`02_salesforce_ingest` and the email loader only matter when new emails are added.)
+3. Under **Job parameters**, add `fathom_key`, `sf_domain`, `sf_client_id`, `sf_client_secret`, `docs_token` and `docs_doc_id`. Job parameters fill the notebook widgets with the same names.
+4. Leave the trigger empty and start it with **Run now** after a call. On Free Edition, avoid a frequent schedule: it spends the daily serverless quota, and once that is used up compute stops for the rest of the day.
+
+Job parameters are visible to anyone who can view the job; in production they would come from a secret scope.
+
 ## Evaluation
 
 The test deal is scripted, so the right score for every element is known in advance (`test_data/labels.sql`). The eval reports the share of elements where the pipeline agrees with the labels and lists every mismatch with the finding behind it. `eval_history` keeps one row per run so rubric versions can be compared.
@@ -244,7 +255,6 @@ What the POC simplifies, and what the production design (see the deck) does inst
 |---|---|
 | Fathom is the only call source | Gong for scheduled calls; Fathom for last-minute calls, recordings started mid-call and in-person conversations |
 | Full refresh of Fathom and Salesforce each run | Fathom webhook into an append-only bronze table via Auto Loader; `SystemModstamp` watermark, CDC or Lakeflow Connect for Salesforce |
-| Every transcript re-extracted each run | Extract only transcripts without evidence; reprocess deliberately on a rubric version change |
 | Secrets in notebook widgets | Databricks secret scopes |
 | sObject Collections API for writeback | Bulk API 2.0 for volume |
 | Link-out from Slack to confirm | Slack app with interactive Confirm / Edit / Reject buttons |

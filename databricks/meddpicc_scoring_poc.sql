@@ -71,12 +71,42 @@ CREATE TABLE IF NOT EXISTS transcripts (
 -- COMMAND ----------
 
 -- MAGIC %md
--- MAGIC ## 3. Extraction with `ai_query`
--- MAGIC One call per transcript. The rubric is injected into the prompt; output is forced into a JSON schema.
+-- MAGIC ## 3. Extraction with `ai_query` (incremental)
+-- MAGIC One call per transcript, and only for transcripts not yet extracted with the current rubric version.
+-- MAGIC Existing evidence is never re-extracted, so a rerun cannot change quotes, timestamps or evidence keys
+-- MAGIC on calls that were already processed. `extraction_log` records every transcript processed, including
+-- MAGIC ones that produced no findings, so those aren't sent to the model again either.
+-- MAGIC
+-- MAGIC - **New rubric version:** bump `RUBRIC_VERSION`; every transcript is extracted again once under it.
+-- MAGIC - **Re-extract one call on purpose:** delete its rows from both `evidence` and `extraction_log`, then rerun.
 
 -- COMMAND ----------
 
-CREATE OR REPLACE TABLE evidence AS
+-- Tables this section appends to. The evidence columns match what the extraction below produces.
+CREATE TABLE IF NOT EXISTS evidence (
+  evidence_key STRING, recording_id STRING, opportunity_id STRING, task_id STRING, meeting_date TIMESTAMP,
+  source_link STRING, element STRING, signal STRING, finding STRING, quote STRING, timestamp STRING,
+  person STRING, speaker STRING, confidence INT, rubric_version STRING, extracted_at TIMESTAMP);
+CREATE TABLE IF NOT EXISTS extraction_log (
+  recording_id STRING, rubric_version STRING, findings INT, extracted_at TIMESTAMP);
+
+-- First run only: log what's already in evidence, so it isn't extracted a second time.
+INSERT INTO extraction_log
+SELECT e.recording_id, e.rubric_version, count(*), max(e.extracted_at)
+FROM evidence e LEFT ANTI JOIN extraction_log l USING (recording_id, rubric_version)
+GROUP BY e.recording_id, e.rubric_version;
+
+-- This run's batch: transcripts not yet extracted under the current rubric version.
+CREATE OR REPLACE TABLE extract_batch AS
+SELECT t.recording_id
+FROM transcripts t
+LEFT ANTI JOIN (SELECT recording_id FROM extraction_log WHERE rubric_version = RUBRIC_VERSION) l USING (recording_id);
+
+SELECT count(*) AS transcripts_to_extract FROM extract_batch;
+
+-- COMMAND ----------
+
+CREATE OR REPLACE TABLE new_evidence AS
 WITH rubric_text AS (
   SELECT concat_ws('\n', collect_list(
            concat('- ', element, ': ', definition,
@@ -101,7 +131,7 @@ raw AS (
         'Call transcript or email:\n', t.transcript_text),
       responseFormat => '{"type":"json_schema","json_schema":{"name":"meddpicc_findings","strict":true,"schema":{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"element":{"type":"string","enum":["Metrics","Economic Buyer","Decision Criteria","Decision Process","Paper Process","Identify Pain","Champion","Competition"]},"signal":{"type":"string","enum":["partial","confirmed","negative"]},"finding":{"type":"string"},"quote":{"type":"string"},"timestamp":{"type":"string"},"person":{"type":"string"},"confidence":{"type":"integer"}},"required":["element","signal","finding","quote","timestamp","person","confidence"],"additionalProperties":false}}},"required":["findings"],"additionalProperties":false}}}'
     ) AS response
-  FROM transcripts t CROSS JOIN rubric_text r
+  FROM transcripts t JOIN extract_batch b USING (recording_id) CROSS JOIN rubric_text r
 ),
 parsed AS (
   SELECT *, from_json(response,
@@ -133,6 +163,30 @@ SELECT
   RUBRIC_VERSION                                        AS rubric_version,
   current_timestamp()                                   AS extracted_at
 FROM found;
+
+-- COMMAND ----------
+
+-- Swap the batch's evidence in (only matters after a rubric version bump), log the batch, clean up.
+DELETE FROM evidence WHERE recording_id IN (SELECT recording_id FROM extract_batch);
+INSERT INTO evidence BY NAME SELECT * FROM new_evidence;
+
+INSERT INTO extraction_log
+SELECT b.recording_id, RUBRIC_VERSION, count(n.evidence_key), current_timestamp()
+FROM extract_batch b LEFT JOIN new_evidence n USING (recording_id)
+GROUP BY b.recording_id;
+
+-- If a call was linked to its deal after it was extracted (opportunity_id set on transcripts later),
+-- carry the link onto its evidence without calling the model again.
+MERGE INTO evidence e
+USING (SELECT recording_id, opportunity_id FROM transcripts WHERE opportunity_id IS NOT NULL) t
+ON e.recording_id = t.recording_id
+WHEN MATCHED AND e.opportunity_id IS DISTINCT FROM t.opportunity_id THEN UPDATE SET opportunity_id = t.opportunity_id;
+
+SELECT b.recording_id, count(n.evidence_key) AS new_findings
+FROM extract_batch b LEFT JOIN new_evidence n USING (recording_id)
+GROUP BY b.recording_id;
+
+DROP TABLE IF EXISTS new_evidence;
 
 -- COMMAND ----------
 
