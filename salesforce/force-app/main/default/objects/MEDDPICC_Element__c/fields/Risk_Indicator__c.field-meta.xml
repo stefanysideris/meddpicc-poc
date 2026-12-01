@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Risk_Indicator__c</fullName>
-    <description>Display-only version of AI_Risk_Flag__c for list views and the Review MEDDPICC flow's data tables, which show a false checkbox as a blank cell. Shows a warning icon and the word Risk when the newest evidence is negative, and nothing otherwise.</description>
-    <formula><![CDATA[IF(AI_Risk_Flag__c, "⚠️ Risk", "")]]></formula>
+    <description>Display-only version of AI_Risk_Flag__c for list views and the Review MEDDPICC flow's data tables, which show a false checkbox as a blank cell. Shows a warning icon when the newest evidence is negative, and nothing otherwise.</description>
+    <formula><![CDATA[IF(AI_Risk_Flag__c, "⚠️", "")]]></formula>
     <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
-    <inlineHelpText>A warning appears when the newest evidence on this element is negative, such as a key contact leaving. Review the evidence before confirming.</inlineHelpText>
+    <inlineHelpText>A warning icon appears when the newest evidence on this element is negative, such as a key contact leaving. Review the evidence before confirming.</inlineHelpText>
     <label>Risk</label>
     <type>Text</type>
 </CustomField>
