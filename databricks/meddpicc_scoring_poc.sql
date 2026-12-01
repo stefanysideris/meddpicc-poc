@@ -107,17 +107,32 @@ parsed AS (
   SELECT *, from_json(response,
     'STRUCT<findings: ARRAY<STRUCT<element STRING, signal STRING, finding STRING, quote STRING, timestamp STRING, person STRING, confidence INT>>>') AS j
   FROM raw
+),
+found AS (
+  -- The model's timestamp comes back in different shapes ("[02:07] Andrew Piper (Cooper):", "[00:26]", "01:45").
+  -- Keep only the time (calls) or date and time (emails), so keys and links are the same on every run.
+  SELECT p.recording_id, p.opportunity_id, p.task_id, p.meeting_date, p.recording_url, p.transcript_text, f.*,
+    CASE WHEN p.recording_id LIKE 'email-%'
+         THEN coalesce(nullif(regexp_extract(f.timestamp, '\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}', 0), ''), regexp_replace(f.timestamp, '[\\[\\]]', ''))
+         ELSE coalesce(nullif(regexp_extract(f.timestamp, '\\d{1,2}:\\d{2}(:\\d{2})?', 0), ''), regexp_replace(f.timestamp, '[\\[\\]]', ''))
+    END AS ts
+  FROM parsed p LATERAL VIEW explode(p.j.findings) AS f
 )
 SELECT
-  concat(recording_id, ':', f.element, ':', regexp_replace(f.timestamp, '[\\[\\]]', '')) AS evidence_key,   -- upsert key; brackets stripped
+  concat(recording_id, ':', element, ':', ts)          AS evidence_key,   -- upsert key
   recording_id, opportunity_id, task_id, meeting_date,
-  concat(recording_url, '?timestamp=', regexp_replace(f.timestamp, '[\\[\\]]', '')) AS source_link,
-  f.element, f.signal, f.finding, f.quote, regexp_replace(f.timestamp, '[\\[\\]]', '') AS timestamp,
-  nullif(f.person, '')                                  AS person,
-  f.confidence,
+  concat(recording_url, '?timestamp=', ts)             AS source_link,
+  element, signal, finding, quote, ts                   AS timestamp,
+  nullif(person, '')                                    AS person,
+  -- Who said it, read from the transcript line at that timestamp (or the email's From line), not from the model
+  nullif(trim(regexp_replace(
+    CASE WHEN recording_id LIKE 'email-%' THEN regexp_extract(transcript_text, 'From: ([^<\\n]+)<', 1)
+         WHEN ts RLIKE '^\\d{1,2}:\\d{2}(:\\d{2})?$' THEN regexp_extract(transcript_text, concat('\\[', ts, '\\] ([^:\\n]+):'), 1)
+    END, '\\s*\\([^)]*\\)\\s*$', '')), '')     AS speaker,
+  confidence,
   RUBRIC_VERSION                                        AS rubric_version,
   current_timestamp()                                   AS extracted_at
-FROM parsed LATERAL VIEW explode(j.findings) AS f;
+FROM found;
 
 -- COMMAND ----------
 

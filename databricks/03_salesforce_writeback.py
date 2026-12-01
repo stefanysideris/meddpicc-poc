@@ -161,6 +161,7 @@ for e in rows:
         "Finding__c": (e.finding or "")[:255],
         "Quote__c": (e.quote or "")[:500],
         "Person__c": e.person[:120] if e.person else None,
+        "Speaker__c": e.speaker[:120] if e.speaker else None,
         "Confidence__c": e.confidence,
         "Source_Type__c": "Email" if is_email else "Call",
         "Fathom_Recording_Id__c": None if is_email else e.recording_id[:40],

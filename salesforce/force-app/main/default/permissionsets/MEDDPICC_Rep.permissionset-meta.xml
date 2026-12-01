@@ -140,6 +140,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>MEDDPICC_Evidence__c.Speaker__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>MEDDPICC_Evidence__c.Quote__c</field>
         <readable>true</readable>
     </fieldPermissions>

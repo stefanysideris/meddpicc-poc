@@ -80,6 +80,7 @@ erDiagram
         Text Finding__c
         LongText Quote__c
         Text Person__c
+        Text Speaker__c "who said it, from the transcript"
         Number Confidence__c
         Picklist Source_Type__c "Call, Email, Manual"
         Text Fathom_Recording_Id__c

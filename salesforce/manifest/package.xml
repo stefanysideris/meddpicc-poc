@@ -35,6 +35,7 @@
         <members>MEDDPICC_Evidence__c.Finding__c</members>
         <members>MEDDPICC_Evidence__c.Occurred_At__c</members>
         <members>MEDDPICC_Evidence__c.Person__c</members>
+        <members>MEDDPICC_Evidence__c.Speaker__c</members>
         <members>MEDDPICC_Evidence__c.Quote__c</members>
         <members>MEDDPICC_Evidence__c.Signal__c</members>
         <members>MEDDPICC_Evidence__c.Source_Link__c</members>
