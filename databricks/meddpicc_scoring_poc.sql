@@ -123,7 +123,7 @@ SELECT
   recording_id, opportunity_id, task_id, meeting_date,
   concat(recording_url, '?timestamp=', ts)             AS source_link,
   element, signal, finding, quote, ts                   AS timestamp,
-  nullif(person, '')                                    AS person,
+  CASE WHEN element IN ('Economic Buyer', 'Champion') THEN nullif(person, '') END AS person,  -- the rule, enforced here rather than trusted to the model
   -- Who said it, read from the transcript line at that timestamp (or the email's From line), not from the model
   nullif(trim(regexp_replace(
     CASE WHEN recording_id LIKE 'email-%' THEN regexp_extract(transcript_text, 'From: ([^<\\n]+)<', 1)
@@ -165,7 +165,8 @@ agg AS (
              THEN meeting_date END)                                   AS last_confirmed_at,
     max(CASE WHEN signal IN ('partial','confirmed') THEN meeting_date END) AS last_positive_at,
     max(CASE WHEN signal = 'negative' THEN meeting_date END)          AS last_negative_at,
-    max_by(person, meeting_date) FILTER (WHERE person IS NOT NULL)    AS latest_person,
+    max_by(person, meeting_date) FILTER (WHERE person IS NOT NULL
+      AND element IN ('Economic Buyer', 'Champion'))                  AS latest_person,
     max_by(finding, confidence)                                       AS best_finding,
     collect_list(evidence_key)                                        AS evidence_keys,
     count(*)                                                          AS evidence_count
