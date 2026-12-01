@@ -165,7 +165,7 @@ SELECT
     WHEN a.last_positive_at  IS NOT NULL THEN 1
     ELSE 0
   END                                                                  AS element_score,
-  a.last_negative_at > coalesce(a.last_positive_at, TIMESTAMP '1900-01-01') AS risk_flag,
+  coalesce(a.last_negative_at > coalesce(a.last_positive_at, TIMESTAMP '1900-01-01'), false) AS risk_flag,  -- false, not null, when there's no negative
   a.latest_person, a.best_finding,
   coalesce(a.evidence_count, 0)                                        AS evidence_count,
   a.evidence_keys,
