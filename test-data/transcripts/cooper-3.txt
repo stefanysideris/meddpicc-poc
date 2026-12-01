@@ -1,12 +1,12 @@
-[00:00] Stefany (Northwind): Hi Andrew. We're about a week into the pilot. How's it looking from your side?
-[00:07] Andrew Piper (Cooper Incorporated): Better than I expected. Nala says Jordan's managers prepped Monday's review in about two and a half hours instead of five. That's the number I asked for.
+[00:00] Stefany (Northwind): Hi Nala. We're about a week into the pilot. How's it looking from your side?
+[00:07] Nala Housecat (Cooper Incorporated): Better than I expected. Andrew says Jordan's managers prepped Monday's review in about two and a half hours instead of five. That's the number I asked for.
 [00:18] Stefany (Northwind): That's great to hear. Assuming the full pilot holds up on December fourth, what does it take to get a contract signed?
-[00:26] Andrew Piper (Cooper Incorporated): Legal will need to look at it, and there's some procurement step. I haven't been through it for a tool this size, so I'm honestly not sure how long it takes.
+[00:26] Nala Housecat (Cooper Incorporated): Legal will need to look at it, and there's some procurement step. I haven't been through it for a tool this size, so I'm honestly not sure how long it takes.
 [00:38] Stefany (Northwind): Who could I talk to on the procurement side?
-[00:43] Andrew Piper (Cooper Incorporated): Let me find out who owns that now. I'll email you.
+[00:43] Nala Housecat (Cooper Incorporated): Let me find out who owns that now. I'll email you.
 [00:48] Stefany (Northwind): Sounds good. Anything else that could affect timing?
-[00:53] Andrew Piper (Cooper Incorporated): One thing. Our fiscal year ends December thirty-first. If we haven't signed by then, this budget goes away and I'd have to get it re-approved by our CFO in the new year. So I really want this done in December.
+[00:53] Nala Housecat (Cooper Incorporated): One thing. Our fiscal year ends December thirty-first. If we haven't signed by then, this budget goes away and I'd have to get it re-approved by our CFO in the new year. So I really want this done in December.
 [01:07] Stefany (Northwind): Understood. Then let's work backward from the fifteenth. I'll send the security questionnaire and our standard terms tomorrow so legal can start in parallel.
-[01:17] Andrew Piper (Cooper Incorporated): Perfect. Send it to me and I'll forward it on.
-[01:21] Stefany (Northwind): Will do. Thanks, Andrew.
-[01:24] Andrew Piper (Cooper Incorporated): Thanks.
+[01:17] Nala Housecat (Cooper Incorporated): Perfect. Send it to me and I'll forward it on.
+[01:21] Stefany (Northwind): Will do. Thanks, Nala.
+[01:24] Nala Housecat (Cooper Incorporated): Thanks.

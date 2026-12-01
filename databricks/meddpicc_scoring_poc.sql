@@ -109,7 +109,7 @@ parsed AS (
   FROM raw
 ),
 found AS (
-  -- The model's timestamp comes back in different shapes ("[02:07] Andrew Piper (Cooper):", "[00:26]", "01:45").
+  -- The model's timestamp comes back in different shapes ("[02:07] Nala Housecat (Cooper):", "[00:26]", "01:45").
   -- Keep only the time (calls) or date and time (emails), so keys and links are the same on every run.
   SELECT p.recording_id, p.opportunity_id, p.task_id, p.meeting_date, p.recording_url, p.transcript_text, f.*,
     CASE WHEN p.recording_id LIKE 'email-%'

@@ -1,18 +1,18 @@
-[00:00] Stefany (Northwind): Hi Andrew, thanks for making time. I'd love to hear what's going on with pipeline and forecasting at Cooper.
-[00:09] Andrew Piper (Cooper Incorporated): Sure. The short version is I don't trust what's in Salesforce. We committed four point two million for Q3 and landed at three point four. That's about eighteen percent short, and I had to explain that to our CEO.
+[00:00] Stefany (Northwind): Hi Nala, thanks for making time. I'd love to hear what's going on with pipeline and forecasting at Cooper.
+[00:09] Nala Housecat (Cooper Incorporated): Sure. The short version is I don't trust what's in Salesforce. We committed four point two million for Q3 and landed at three point four. That's about eighteen percent short, and I had to explain that to our CEO.
 [00:24] Stefany (Northwind): That's a tough conversation. What caused the gap?
-[00:31] Andrew Piper (Cooper Incorporated): Three deals slipped into Q4. In every case the rep knew the buyer had gone quiet, but the opportunity still said Commit. Nobody updates the fields until the forecast call.
+[00:31] Nala Housecat (Cooper Incorporated): Three deals slipped into Q4. In every case the rep knew the buyer had gone quiet, but the opportunity still said Commit. Nobody updates the fields until the forecast call.
 [00:45] Stefany (Northwind): What happens if Q4 looks the same?
-[00:51] Andrew Piper (Cooper Incorporated): Then we miss the year, and the board has already said hiring for next year depends on hitting the number. So it's not abstract for me.
+[00:51] Nala Housecat (Cooper Incorporated): Then we miss the year, and the board has already said hiring for next year depends on hitting the number. So it's not abstract for me.
 [01:03] Stefany (Northwind): Understood. How do your managers get ready for deal reviews today?
-[01:10] Andrew Piper (Cooper Incorporated): Spreadsheets and Slack threads. I have four managers and twenty-two reps. Each manager loses about five hours a week chasing reps for updates before our Monday review.
+[01:10] Nala Housecat (Cooper Incorporated): Spreadsheets and Slack threads. I have four managers and twenty-two reps. Each manager loses about five hours a week chasing reps for updates before our Monday review.
 [01:23] Stefany (Northwind): If this worked, what would good look like?
-[01:29] Andrew Piper (Cooper Incorporated): Two numbers. I want our forecast within ten percent of actual, and I want that prep time cut in half, so two and a half hours per manager.
+[01:29] Nala Housecat (Cooper Incorporated): Two numbers. I want our forecast within ten percent of actual, and I want that prep time cut in half, so two and a half hours per manager.
 [01:41] Stefany (Northwind): That's clear. On your side, who owns a decision like this?
-[01:48] Andrew Piper (Cooper Incorporated): I do. I'm the VP of Sales and it comes out of my budget. Anything under seventy-five thousand a year I can sign myself.
+[01:48] Nala Housecat (Cooper Incorporated): I do. I'm the VP of Sales and it comes out of my budget. Anything under seventy-five thousand a year I can sign myself.
 [02:00] Stefany (Northwind): Good to know. Is anyone else going to be part of the evaluation?
-[02:07] Andrew Piper (Cooper Incorporated): Nala Housecat runs Revenue Operations for me. She'd be the one living with it day to day, so I want her to look at it before I go further.
-[02:18] Stefany (Northwind): Would she be open to joining our next session?
-[02:23] Andrew Piper (Cooper Incorporated): Yes, I'll bring her to the next call. One thing I can tell you now: if it doesn't live inside Salesforce, it's a non-starter. My reps won't open another tab.
-[02:35] Stefany (Northwind): Makes sense. Let's plan on a working session with you and Nala. Thanks, Andrew.
-[02:41] Andrew Piper (Cooper Incorporated): Thanks, Stefany. Talk soon.
+[02:07] Nala Housecat (Cooper Incorporated): Andrew Piper runs Revenue Operations for me. He'd be the one living with it day to day, so I want him to look at it before I go further.
+[02:18] Stefany (Northwind): Would he be open to joining our next session?
+[02:23] Nala Housecat (Cooper Incorporated): Yes, I'll bring him to the next call. One thing I can tell you now: if it doesn't live inside Salesforce, it's a non-starter. My reps won't open another tab.
+[02:35] Stefany (Northwind): Makes sense. Let's plan on a working session with you and Andrew. Thanks, Nala.
+[02:41] Nala Housecat (Cooper Incorporated): Thanks, Stefany. Talk soon.
