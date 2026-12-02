@@ -70,8 +70,8 @@ elements = soql("""
   SELECT Element__c, External_Key__c, Status__c, Confirmed_Value__c, AI_Suggested_Status__c,
          AI_Suggested_Value__c, AI_Element_Score__c, AI_Risk_Flag__c, Suggestion_State__c,
          AI_Last_Run__c, Opportunity__r.Name,
-         (SELECT Quote__c, Source_Link__c FROM Evidence__r
-          ORDER BY Occurred_At__c DESC, Confidence__c DESC LIMIT 1)
+         (SELECT Quote__c, Source_Link__c, Signal__c, Confidence__c FROM Evidence__r
+          ORDER BY Occurred_At__c DESC LIMIT 50)
   FROM MEDDPICC_Element__c WHERE Opportunity__r.IsClosed = false""")
 
 print(f"{len(deals)} deals, {len(elements)} elements")
@@ -129,9 +129,22 @@ deal_rows = [{
     "Key": d["Id"][:18],
 } for d in deals]
 
+def best_quote(e):
+    """The quote that best explains the AI's view: the newest negative one when the element is at risk,
+    otherwise the most confident quote whose signal matches the AI suggestion (newest wins a tie)."""
+    recs = (e.get("Evidence__r") or {}).get("records") or []  # newest first
+    if not recs:
+        return {}
+    if e["AI_Risk_Flag__c"]:
+        neg = [r for r in recs if r.get("Signal__c") == "Negative"]
+        if neg:
+            return neg[0]
+    match = [r for r in recs if r.get("Signal__c") == e["AI_Suggested_Status__c"]] or recs
+    return max(match, key=lambda r: r.get("Confidence__c") or 0)  # max keeps the first (newest) on a tie
+
 element_rows = []
 for e in elements:
-    ev = ((e.get("Evidence__r") or {}).get("records") or [{}])[0]
+    ev = best_quote(e)
     element_rows.append({
         "Element": e["Element__c"],
         "Deal": e["Opportunity__r"]["Name"],
