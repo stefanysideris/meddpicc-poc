@@ -291,8 +291,8 @@ WHERE s.element_score <> l.expected_score;
 CREATE TABLE IF NOT EXISTS eval_history (
   rubric_version STRING, model STRING, labeled INT, agreement_pct DOUBLE, run_at TIMESTAMP);
 INSERT INTO eval_history
-SELECT RUBRIC_VERSION, MODEL, count(*),
-       round(avg(CASE WHEN s.element_score = l.expected_score THEN 1.0 ELSE 0 END) * 100, 0),
-       current_timestamp()
-FROM labels l JOIN element_scores s USING (opportunity_id, element);
+SELECT RUBRIC_VERSION, MODEL, labeled, agreement_pct, current_timestamp()
+FROM (SELECT count(*) AS labeled,
+             round(avg(CASE WHEN s.element_score = l.expected_score THEN 1.0 ELSE 0 END) * 100, 0) AS agreement_pct
+      FROM labels l JOIN element_scores s USING (opportunity_id, element));
 SELECT * FROM eval_history ORDER BY run_at;
