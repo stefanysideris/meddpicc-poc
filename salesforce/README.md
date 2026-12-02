@@ -4,8 +4,8 @@ Deploys the data model and permission sets for the MEDDPICC POC.
 
 ## What's included (manifest/package.xml)
 
-- MEDDPICC_Element__c: master-detail to Opportunity, 20 fields, history on Status, Confirmed Value and Suggestion State
-- MEDDPICC_Evidence__c: master-detail to Element, 12 fields
+- MEDDPICC_Element__c: master-detail to Opportunity, 21 fields, history on Status, Confirmed Value and Suggestion State
+- MEDDPICC_Evidence__c: master-detail to Element, 13 fields
 - Opportunity: Score, Top Gaps, Score Updated, Risk, and two roll-ups (Elements Confirmed, Pending Suggestions)
 - Task: Fathom_Recording_Id__c (Activity field, External ID)
 - List views: Elements "All" and "Pending Review", Evidence "All"
@@ -56,8 +56,18 @@ sf data query --query "SELECT COUNT() FROM MEDDPICC_Element__c" --target-org med
 1. **Opportunity Contact Role picklist.** Add "Champion" and "Economic Buyer" in Object Manager > Opportunity Contact Role > Role. Deploying the standard value set would replace your existing role values.
 2. **Task field access.** Give the integration user read and edit on Task > Fathom Recording Id (Field-Level Security), and reps read.
 3. **Opportunity page.** Add the MEDDPICC Elements related list and the six summary fields to the Opportunity layout or Lightning page. Deploying a layout would overwrite yours.
-4. **Flows.** Build the Review MEDDPICC screen flow and the Slack notification in Flow Builder (see "How reps review" in the main README). Set Review MEDDPICC to run in **System Context Without Sharing**: reps have no edit access to Element fields, so the flow is the only way their answers change.
-5. **Opportunity page.** Add Review MEDDPICC to the Opportunity Lightning page as a flow component, with `recordId` passed in.
+4. **Flows.** The three flows are in `force-app/main/default/flows/` and deploy separately with `manifest/flows.xml` (see "Flows" in the main README). Before deploying:
+   - `MEDDPICC_Management` uses the **Flow Button Bar** component from the UnofficialSF Flow Screen Components base pack (`c:fsc_flowButtonBar`). Install that package first.
+   - `MEDDPICC_Suggestion_Alert` has three `REPLACE_` placeholders for the Slack app ID, workspace ID and channel ID. Connect a Salesforce Slack app in Setup > Slack first, then either replace the placeholders or deploy the flow as a draft and pick the values in Flow Builder. Keep **Execute Action As = Slack App**, because the writeback runs as an integration user with no Slack account.
+   - `Review_MEDDPICC_Element` has no dependencies.
+
+   ```bash
+   sf project deploy start --manifest manifest/flows.xml --target-org meddpicc-dev
+   ```
+
+   The flow files were exported from the dev org through the Tooling API, so element order differs from a `sf project retrieve`; the content is the same.
+5. **Opportunity page.** Add Review MEDDPICC (`MEDDPICC_Management`) to the Opportunity Lightning page as a flow component, with `recordId` passed in.
+6. **Slackbot (optional).** Setup > MCP Servers > create a custom server, add `Review_MEDDPICC_Element` as a Flow tool and Query Records (SOQL) from `sobject-reads`, activate it, then add it in Slack under Salesforce MCP Servers. Each Slack user must map to exactly one Salesforce user: give integration users their own email addresses, or Slack reports "Multiple Potential Mappings".
 
 ## Design notes
 

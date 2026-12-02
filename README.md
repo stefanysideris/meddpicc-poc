@@ -23,7 +23,7 @@ MEDDPICC breaks down because of *when* and *where* data is captured, not because
 | **Fathom** | Records calls and transcripts. Its native sync logs a Task in Salesforce; its API feeds Databricks. |
 | **Salesforce** | System of record: Opportunity, contacts, emails, and two custom objects for elements and evidence. |
 | **Databricks** | Lands raw data, extracts evidence with `ai_query`, scores with plain SQL rules, runs the eval. |
-| **Slack** | Notifies the rep when a suggestion needs review (record-triggered Flow). |
+| **Slack** | Alerts the rep when a suggestion needs review (record-triggered flow). Slackbot can accept, reject or save an answer through a Salesforce hosted MCP server that exposes one governed review action. |
 | **Superhuman Docs** | Manager's deal review page. |
 
 ## Data model
@@ -127,7 +127,7 @@ Each Opportunity has **one `MEDDPICC_Element__c` per element** (8 per deal), and
 
 ### How reps review
 
-One screen flow, **Review MEDDPICC**, sits on the Opportunity page and is the only place a rep changes an answer.
+One screen flow, **Review MEDDPICC** (API name `MEDDPICC_Management`), sits on the Opportunity page. It's where a rep reviews suggestions and changes an answer.
 
 1. **Home screen, two tables.** *Pending review* lists elements where `Suggestion_State__c = Pending Review`, so the rep sees what's waiting. *All other elements* lists the rest. Both are selectable, so a rep can also update an answer after the fact.
 2. **One screen per selected element.** It shows the rep's status next to the AI's suggestion, the risk flag and the element's evidence (quote, signal, person, source link), with four buttons:
@@ -139,7 +139,29 @@ One screen flow, **Review MEDDPICC**, sits on the Opportunity page and is the on
 | Reject | Unchanged | Rejected | Rejection reason (required); `Last_Rejected_Evidence_Ids__c` = `AI_Evidence_Ids_Considered__c`; Reviewed By and On |
 | Skip | Unchanged | Unchanged | Nothing |
 
-Accept and Reject appear only for elements with a pending suggestion. Updates are collected in the loop and saved once at the end. The flow runs in system context because the *MEDDPICC Rep* permission set is read-only on every element field.
+Accept and Reject appear only for elements with a pending suggestion. Updates are collected in the loop and saved once at the end.
+
+### Flows
+
+All three are in `salesforce/force-app/main/default/flows/`.
+
+| Flow | Type | What it does |
+|---|---|---|
+| `MEDDPICC_Management` (Review MEDDPICC) | Screen flow on the Opportunity page | The two tables and the per-element review screen described above. |
+| `Review_MEDDPICC_Element` | Autolaunched, system context without sharing | The same review rules as one callable action: inputs `elementId`, `action` (Accept, Reject, Save my answer), `status`, `confirmedValue`, `notes`, `rejectionReason`; outputs `resultMessage` and `success`. Checks the running user owns the deal, since system context bypasses the read-only permission set. |
+| `MEDDPICC_Suggestion_Alert` | Record-triggered on `MEDDPICC_Element__c`, asynchronous path | Posts to a Slack channel when `Suggestion_State__c` changes to Pending Review: deal, element, AI suggestion vs. the rep's status, the latest quote, and a link to the deal. |
+
+`Review_MEDDPICC_Element` is the governed version of the review logic. The table above describes its behaviour exactly: `LEFT(..., 255)` on Accept, rejected evidence keys and a required reason on Reject, required notes when the rep's status is higher than the AI's, and Confirmed On only when the status or value changes.
+
+**Known POC shortcuts in the screen flow.** `MEDDPICC_Management` predates the autolaunched flow and has its own assignments. It runs in user context (so it works for an admin, not for a rep with the read-only permission set), Reject doesn't store the rejected evidence keys or a reason, and Accept copies the AI value without truncating it. The fix is to have each button call `Review_MEDDPICC_Element` as a subflow, so the page and Slack share one set of logic.
+
+### Reviewing from Slack
+
+1. The writeback sets an element to Pending Review; `MEDDPICC_Suggestion_Alert` posts it to the alerts channel.
+2. The rep asks Slackbot, for example "accept the Economic Buyer suggestion on Cooper Incorporated".
+3. Slackbot calls `Review_MEDDPICC_Element` through a custom Salesforce hosted MCP server (`MEDDPICC Review`) that exposes that flow plus read-only SOQL. Slackbot runs as the rep's mapped Salesforce user, so the flow's owner check holds.
+
+The generic record-CRUD MCP server is deliberately not exposed: it would write as the rep, be blocked by the read-only permission set, and skip the review rules if it weren't.
 
 ### Databricks tables
 
@@ -171,7 +193,8 @@ flowchart LR
     TXT -->|load_scripted_calls| TR
     SFIN -->|02_salesforce_ingest| SFT
     SFT -->|load_emails| TR
-    TR -->|ai_query extraction| EV
+    TR -->|ai_query extraction, new transcripts only| EV
+    EV --- XL[extraction_log]
     EV -->|SQL scoring rules| ES
     ES --> OS
     LB[labels] --> EH[eval_history]
@@ -188,7 +211,8 @@ flowchart LR
 | `sf_opportunity`, `sf_account`, `sf_contact`, `sf_contact_role`, `sf_task`, `sf_email`, `sf_element` | Bronze | Salesforce record, every field as text | `Id` | `02_salesforce_ingest` |
 | `rubric` | Reference | Element per rubric version | `rubric_version`, `element` | scoring notebook, cell 2 |
 | `transcripts` | Silver | Call or email | `recording_id` | `01_fathom_ingest`, `load_scripted_calls`, `load_emails` |
-| `evidence` | Silver | Finding (one quote for one element) | `evidence_key` | scoring notebook, extraction |
+| `evidence` | Silver | Finding (one quote for one element). Append-only: only transcripts not yet in `extraction_log` are extracted | `evidence_key` | scoring notebook, extraction |
+| `extraction_log` | Silver | Transcript per rubric version that has been through the model, including ones with no findings | `recording_id`, `rubric_version` | scoring notebook, extraction |
 | `element_scores` | Gold | Deal × element (8 per deal) | `opportunity_id`, `element` | scoring notebook, scoring |
 | `opportunity_scores` | Gold | Deal | `opportunity_id` | scoring notebook, scoring |
 | `labels` | Eval | Deal × element, expected score | `opportunity_id`, `element` | `test_data/labels.sql` |
@@ -209,13 +233,13 @@ The rubric lives in a table (`databricks/meddpicc_scoring_poc.sql`, cell 2) and 
 ## Repository layout
 
 ```
-salesforce/            SFDX project: objects, fields, permission sets, Opportunity stages and record types
+salesforce/            SFDX project: objects, fields, permission sets, flows, Opportunity stages and record types
 databricks/
   01_fathom_ingest.py        Fathom API → fathom_raw (bronze) → transcripts
   02_salesforce_ingest.py    Salesforce → sf_* snapshot tables (OAuth client credentials)
   meddpicc_scoring_poc.sql   rubric → ai_query extraction → evidence → element/opportunity scores → eval
   03_salesforce_writeback.py elements, evidence and deal scores back to Salesforce as the integration user
-  04_docs_push.py            Salesforce → the Deal Reviews doc in Superhuman Docs (upsert by key)
+  04_docs_push.py            Salesforce → the Deal Reviews doc in Superhuman Docs (upsert by key; shows the quote that best explains each element)
   test_data/                 loaders for the scripted calls and emails, and the hand labels
 test-data/             scripted Cooper Incorporated calls and emails used for the eval
 docs/                  architecture diagram (data model and lineage diagrams are in this README)
@@ -229,6 +253,7 @@ docs/                  architecture diagram (data model and lineage diagrams are
 4. **Score:** run `meddpicc_scoring_poc` top to bottom, after `test_data/labels.sql`. Note the agreement rate.
 5. **Write back:** run `03_salesforce_writeback`. Run it a second time to confirm nothing new is created or re-asked.
 6. **Deal review page:** create a Superhuman Docs API token, then run `04_docs_push` with the Deal Reviews doc ID. Rerun it after a rep reviews suggestions so the page shows their decisions.
+7. **Flows and Slack (optional):** deploy the flows (see `salesforce/README.md`), connect a Salesforce Slack app in Setup, and set the app, workspace and channel IDs in `MEDDPICC_Suggestion_Alert`. For Slackbot, create a custom hosted MCP server with `Review_MEDDPICC_Element` and SOQL read as its tools, and add it in Slack's Salesforce MCP Servers settings.
 
 Secrets are entered in notebook widgets at run time and are never stored in the repo.
 
@@ -257,7 +282,9 @@ What the POC simplifies, and what the production design (see the deck) does inst
 | Full refresh of Fathom and Salesforce each run | Fathom webhook into an append-only bronze table via Auto Loader; `SystemModstamp` watermark, CDC or Lakeflow Connect for Salesforce |
 | Secrets in notebook widgets | Databricks secret scopes |
 | sObject Collections API for writeback | Bulk API 2.0 for volume |
-| Link-out from Slack to confirm | Slack app with interactive Confirm / Edit / Reject buttons |
+| Slack alert in a channel; the rep acts in Slackbot (hosted MCP) or on the deal page | The alert carries a Review button that opens the review screen flow inside Slack; Slackbot stays for conversational questions. Both call `Review_MEDDPICC_Element` |
+| Screen flow has its own copy of the review logic | Every surface calls `Review_MEDDPICC_Element` |
+| Extraction trusts the prompt to keep seller lines out | Drop any finding whose speaker is on the selling side; the speaker is already read from the transcript, not from the model |
 | One Salesforce org, one workspace, one repo | Separate deployment pipelines per owning team |
 
 This POC does **not** prove better forecast accuracy; that takes quarters of real deals.

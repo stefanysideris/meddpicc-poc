@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <actionName>slackPostMessage</actionName>
+        <actionType>slackPostMessage</actionType>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>slackAppIdForToken</name>
+            <value>
+                <stringValue>REPLACE_SLACK_APP_ID</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>slackWorkspaceIdForToken</name>
+            <value>
+                <stringValue>REPLACE_SLACK_WORKSPACE_ID</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>slackConversationId</name>
+            <value>
+                <stringValue>REPLACE_SLACK_CHANNEL_ID</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>slackMessage</name>
+            <value>
+                <elementReference>slackMessage</elementReference>
+            </value>
+        </inputParameters>
+        <label>Send Slack Notification</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <name>Send_Slack_Notification</name>
+        <nameSegment>slackPostMessage</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <description>Posts to Slack when the writeback moves a MEDDPICC element to Pending Review. Runs on the asynchronous path because the Slack action is a callout. Replace the three REPLACE_ values with your Slack app, workspace and channel IDs.</description>
+    <environments>Default</environments>
+    <formulas>
+        <dataType>String</dataType>
+        <expression>IF(LEN({!Get_Latest_Evidence.Quote__c}) &gt; 300, LEFT({!Get_Latest_Evidence.Quote__c}, 297) &amp; "...", {!Get_Latest_Evidence.Quote__c})</expression>
+        <name>fQuote</name>
+    </formulas>
+    <formulas>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Partner_Server_URL_260}, FIND("/services", {!$Api.Partner_Server_URL_260})) &amp; {!$Record.Opportunity__c}</expression>
+        <name>fRecordUrl</name>
+    </formulas>
+    <formulas>
+        <dataType>String</dataType>
+        <expression>IF({!$Record.AI_Risk_Flag__c}, ":warning: Risk on ", "New evidence on ")</expression>
+        <name>fRiskPrefix</name>
+    </formulas>
+    <interviewLabel>MEDDPICC Suggestion Alert {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>MEDDPICC Suggestion Alert</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_Slack_Notification</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Element__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <label>Get Latest Evidence</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <name>Get_Latest_Evidence</name>
+        <object>MEDDPICC_Evidence__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Quote__c</queriedFields>
+        <queriedFields>Speaker__c</queriedFields>
+        <queriedFields>Source_Type__c</queriedFields>
+        <queriedFields>Signal__c</queriedFields>
+        <queriedFields>Occurred_At__c</queriedFields>
+        <sortField>Occurred_At__c</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Suggestion_State__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Pending Review</stringValue>
+            </value>
+        </filters>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <object>MEDDPICC_Element__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <connector>
+                <targetReference>Get_Latest_Evidence</targetReference>
+            </connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <name>slackMessage</name>
+        <text>*{!$Record.Opportunity__r.Name}*
+{!fRiskPrefix}*{!$Record.Element__c}*: AI suggests *{!$Record.AI_Suggested_Status__c}*, {!$Record.AI_Suggested_Value__c} (you have {!$Record.Status__c})
+&gt; "{!fQuote}"
+_{!Get_Latest_Evidence.Speaker__c}, {!Get_Latest_Evidence.Source_Type__c}_
+Reply in this thread: *@Slackbot accept*, *@Slackbot reject, outdated*, or *@Slackbot my answer is Partial because…*  ·  &lt;{!fRecordUrl}|Open in Salesforce&gt;
+Element ID: {!$Record.Id}</text>
+    </textTemplates>
+</Flow>

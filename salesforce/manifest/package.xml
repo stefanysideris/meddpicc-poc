@@ -14,7 +14,6 @@
         <members>MEDDPICC_Element__c.AI_Rubric_Version__c</members>
         <members>MEDDPICC_Element__c.AI_Suggested_Status__c</members>
         <members>MEDDPICC_Element__c.AI_Suggested_Value__c</members>
-        <members>MEDDPICC_Element__c.AI_Summary__c</members>
         <members>MEDDPICC_Element__c.Confirmed_Notes__c</members>
         <members>MEDDPICC_Element__c.Confirmed_On__c</members>
         <members>MEDDPICC_Element__c.Confirmed_Value__c</members>
