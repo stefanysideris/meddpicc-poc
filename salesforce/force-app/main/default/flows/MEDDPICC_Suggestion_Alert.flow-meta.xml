@@ -133,7 +133,6 @@
 {!fRiskPrefix}*{!$Record.Element__c}*: AI suggests *{!$Record.AI_Suggested_Status__c}*, {!$Record.AI_Suggested_Value__c} (you have {!$Record.Status__c})
 &gt; "{!fQuote}"
 _{!Get_Latest_Evidence.Speaker__c}, {!Get_Latest_Evidence.Source_Type__c}_
-Reply in this thread: *@Slackbot accept*, *@Slackbot reject, outdated*, or *@Slackbot my answer is Partial because…*  ·  &lt;{!fRecordUrl}|Open in Salesforce&gt;
-Element ID: {!$Record.Id}</text>
+To review, ask *Slackbot*: &quot;Accept the {!$Record.Element__c} suggestion on the {!$Record.Opportunity__r.Name} deal&quot;  ·  &lt;{!fRecordUrl}|Open the deal in Salesforce&gt;</text>
     </textTemplates>
 </Flow>
