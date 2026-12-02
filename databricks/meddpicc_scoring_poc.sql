@@ -171,9 +171,10 @@ DELETE FROM evidence WHERE recording_id IN (SELECT recording_id FROM extract_bat
 INSERT INTO evidence BY NAME SELECT * FROM new_evidence;
 
 INSERT INTO extraction_log
-SELECT b.recording_id, RUBRIC_VERSION, count(n.evidence_key), current_timestamp()
-FROM extract_batch b LEFT JOIN new_evidence n USING (recording_id)
-GROUP BY b.recording_id;
+SELECT recording_id, RUBRIC_VERSION, findings, current_timestamp()
+FROM (SELECT b.recording_id, count(n.evidence_key) AS findings
+      FROM extract_batch b LEFT JOIN new_evidence n USING (recording_id)
+      GROUP BY b.recording_id);
 
 -- If a call was linked to its deal after it was extracted (opportunity_id set on transcripts later),
 -- carry the link onto its evidence without calling the model again.
