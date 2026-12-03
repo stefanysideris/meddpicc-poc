@@ -114,6 +114,20 @@ WITH rubric_text AS (
                   '. CONFIRMED if ', confirmed_criteria, '.'))) AS txt
   FROM (SELECT * FROM rubric WHERE rubric_version = RUBRIC_VERSION ORDER BY sort_order)
 ),
+deal_people AS (
+  -- Who the deal's Economic Buyer and Champion are, from earlier evidence, so the model can tell when one of them leaves.
+  -- A transcript alone often says "she was fired" without saying she was the budget owner.
+  SELECT opportunity_id,
+    concat_ws('; ', collect_list(concat(element, ': ', person))) AS people
+  FROM (
+    SELECT opportunity_id, element, person,
+           row_number() OVER (PARTITION BY opportunity_id, element ORDER BY meeting_date DESC) AS rn
+    FROM evidence
+    WHERE element IN ('Economic Buyer', 'Champion') AND person IS NOT NULL AND signal IN ('partial', 'confirmed')
+  )
+  WHERE rn = 1
+  GROUP BY opportunity_id
+),
 raw AS (
   SELECT t.*,
     ai_query(
@@ -129,10 +143,12 @@ raw AS (
         '- person is the named individual for Economic Buyer or Champion, otherwise empty.\n',
         '- confidence is 0 to 100.\n',
         '- If an element is not discussed, do not report it.\n\n',
+        'Known people on this deal from earlier calls and emails (context only, not evidence): ', coalesce(dp.people, 'none recorded yet'), '\n\n',
         'Call transcript or email:\n', t.transcript_text),
       responseFormat => '{"type":"json_schema","json_schema":{"name":"meddpicc_findings","strict":true,"schema":{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"element":{"type":"string","enum":["Metrics","Economic Buyer","Decision Criteria","Decision Process","Paper Process","Identify Pain","Champion","Competition"]},"signal":{"type":"string","enum":["partial","confirmed","negative"]},"finding":{"type":"string"},"quote":{"type":"string"},"timestamp":{"type":"string"},"person":{"type":"string"},"confidence":{"type":"integer"}},"required":["element","signal","finding","quote","timestamp","person","confidence"],"additionalProperties":false}}},"required":["findings"],"additionalProperties":false}}}'
     ) AS response
   FROM transcripts t JOIN extract_batch b USING (recording_id) CROSS JOIN rubric_text r
+  LEFT JOIN deal_people dp ON dp.opportunity_id = t.opportunity_id
 ),
 parsed AS (
   SELECT *, from_json(response,
