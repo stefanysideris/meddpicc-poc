@@ -125,6 +125,7 @@ raw AS (
         '- Only report what the BUYER said or agreed to. Seller claims alone are not evidence.\n',
         '- Every finding needs a verbatim quote and its timestamp: the [mm:ss] or [HH:MM:SS] line marker in a call, or the [YYYY-MM-DD HH:MM] date at the top of an email.\n',
         '- signal is partial or confirmed per the rubric, or negative if the call or email shows the element got worse (for example the champion left, budget was cut).\n',
+        '- If a named Economic Buyer or Champion leaves, is fired or loses authority, report that as a negative finding for that element. If a replacement is named, report the replacement as a separate partial finding.\n',
         '- person is the named individual for Economic Buyer or Champion, otherwise empty.\n',
         '- confidence is 0 to 100.\n',
         '- If an element is not discussed, do not report it.\n\n',
@@ -202,7 +203,7 @@ FROM transcripts t LEFT ANTI JOIN (SELECT DISTINCT recording_id FROM evidence) e
 -- MAGIC ## 4. Scoring with plain SQL rules
 -- MAGIC Per element: 2 = confirmed, 1 = partial, 0 = unknown.
 -- MAGIC - Confirmed needs confidence >= 70, and a named person for Economic Buyer and Champion.
--- MAGIC - A negative signal more recent than the best positive one caps the element at 1 and flags risk.
+-- MAGIC - A negative signal as recent as or more recent than the latest positive one caps the element at 1 and flags risk, so bad news wins within the same call.
 -- MAGIC - Every opportunity gets all 8 elements, so missing ones score 0 and show up as gaps.
 
 -- COMMAND ----------
@@ -231,12 +232,12 @@ agg AS (
 SELECT
   g.opportunity_id, g.element, g.sort_order,
   CASE
-    WHEN a.last_negative_at > coalesce(a.last_positive_at, TIMESTAMP '1900-01-01') THEN least(1, CASE WHEN a.last_confirmed_at IS NOT NULL THEN 2 WHEN a.last_positive_at IS NOT NULL THEN 1 ELSE 0 END)
+    WHEN a.last_negative_at >= coalesce(a.last_positive_at, TIMESTAMP '1900-01-01') THEN least(1, CASE WHEN a.last_confirmed_at IS NOT NULL THEN 2 WHEN a.last_positive_at IS NOT NULL THEN 1 ELSE 0 END)
     WHEN a.last_confirmed_at IS NOT NULL THEN 2
     WHEN a.last_positive_at  IS NOT NULL THEN 1
     ELSE 0
   END                                                                  AS element_score,
-  coalesce(a.last_negative_at > coalesce(a.last_positive_at, TIMESTAMP '1900-01-01'), false) AS risk_flag,  -- false, not null, when there's no negative
+  coalesce(a.last_negative_at >= coalesce(a.last_positive_at, TIMESTAMP '1900-01-01'), false) AS risk_flag,  -- false, not null, when there's no negative
   a.latest_person, a.best_finding,
   coalesce(a.evidence_count, 0)                                        AS evidence_count,
   a.evidence_keys,
