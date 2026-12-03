@@ -225,7 +225,7 @@ Each element scores 0 (unknown), 1 (partial) or 2 (confirmed); the deal score is
 - **Buyer words only.** A seller's claim is not evidence.
 - **Confirmed needs confidence** of 70 or more, and a **named person** for Economic Buyer and Champion.
 - **Evidence accumulates** across every call and email on the deal; silence later doesn't lower a score.
-- **Bad news caps the score.** A negative signal newer than the best positive one caps the element at 1 and raises a risk flag.
+- **Bad news caps the score.** A negative signal as recent as or newer than the latest positive one caps the element at 1 and raises a risk flag, so bad news wins within the same call.
 - **Missing means zero**, so gaps are always visible.
 
 The rubric lives in a table (`databricks/meddpicc_scoring_poc.sql`, cell 2) and is injected into the prompt, so changing a criterion is a data change with a new version number, not a code change.
