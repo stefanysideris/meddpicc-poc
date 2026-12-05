@@ -24,7 +24,7 @@ MEDDPICC breaks down because of *when* and *where* data is captured, not because
 | **Salesforce** | System of record: Opportunity, contacts, emails, and two custom objects for elements and evidence. |
 | **Databricks** | Lands raw data, extracts evidence with `ai_query`, scores with plain SQL rules, runs the eval. |
 | **Slack** | Alerts the rep when a suggestion needs review (record-triggered flow). Slackbot can accept, reject or save an answer through a Salesforce hosted MCP server that exposes one governed review action. |
-| **Superhuman Docs** | Manager's deal review page. |
+| **Superhuman Docs** | Manager's deal review page, built from Salesforce data. |
 
 ## Data model
 
@@ -253,6 +253,8 @@ docs/                  architecture diagram (data model and lineage diagrams are
 4. **Score:** run `meddpicc_scoring_poc` top to bottom, after `test_data/labels.sql`. Note the agreement rate.
 5. **Write back:** run `03_salesforce_writeback`. Run it a second time to confirm nothing new is created or re-asked.
 6. **Deal review page:** create a Superhuman Docs API token, then run `04_docs_push` with the Deal Reviews doc ID. Rerun it after a rep reviews suggestions so the page shows their decisions.
+
+   **POC shortcut vs. production:** `04_docs_push` already reads from Salesforce, but it only runs as the last task of the Databricks job, so the page goes stale when Salesforce changes between runs (a rep review, a manual fix). In production, Docs reads from Salesforce directly (a sync on a schedule or on record change) and Databricks writes only to Salesforce, so every surface shows the same record.
 7. **Flows and Slack (optional):** deploy the flows (see `salesforce/README.md`), connect a Salesforce Slack app in Setup, and set the app, workspace and channel IDs in `MEDDPICC_Suggestion_Alert`. For Slackbot, create a custom hosted MCP server with `Review_MEDDPICC_Element` and SOQL read as its tools, and add it in Slack's Salesforce MCP Servers settings.
 
 Secrets are entered in notebook widgets at run time and are never stored in the repo.

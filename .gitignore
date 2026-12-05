@@ -10,3 +10,7 @@ node_modules/
 *.pem
 auth*.json
 .DS_Store
+
+# Python bytecode
+__pycache__/
+*.pyc
